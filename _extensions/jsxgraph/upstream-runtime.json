@@ -1,14 +1,14 @@
 {
   "v": 2,
   "repository": "jsxgraph/jsxgraph",
-  "tag": "v1.14.2",
-  "commit": "ecc97f951ad0ed2acfffbad68706e40683635721",
-  "runtimeVersion": "1.14.2",
+  "tag": "v1.14.3",
+  "commit": "0f8690fb1a060b167bfa6f05d5fb63cf0293845c",
+  "runtimeVersion": "1.14.3",
   "npm": {
     "package": "jsxgraph",
-    "version": "1.14.2",
-    "tarball": "https://registry.npmjs.org/jsxgraph/-/jsxgraph-1.14.2.tgz",
-    "integrity": "sha512-OqhkRB5Qcp8dxe5ff9qdG1v/4yLrw2HDcApBoeZWRa3IzLSdIA8TXPwjspsM1XvEcV/eTPwsUFe1aiYejV2TLw=="
+    "version": "1.14.3",
+    "tarball": "https://registry.npmjs.org/jsxgraph/-/jsxgraph-1.14.3.tgz",
+    "integrity": "sha512-0JMGdESQnIrOZ6rN+N2qzcjM/8DQdxVNXsvTLcMhG4GvqnM0PZTU6mrrA1TsdyAgRQXiIyrowQp/PIwB41Vkig=="
   },
   "sources": {
     "resources/js/jsxgraphcore.js": "package/distrib/jsxgraphcore.js",
@@ -17,8 +17,8 @@
     "resources/upstream/LICENSE.LGPL": "package/LICENSE.LGPL"
   },
   "files": {
-    "resources/js/jsxgraphcore.js": "7cd005c139b63c5e2562df08dc5fe7c813b0c40438054941564a3453b4edd9b0",
-    "resources/css/jsxgraph.css": "6b2ec1a1f794afbfe0677a921b2314765f0e5fc9773196ac4a4f8f6cc257fc3f",
+    "resources/js/jsxgraphcore.js": "3b256219e90c83e183f253374ffcecab0cfbb1350a7b4252a69af134a684ee43",
+    "resources/css/jsxgraph.css": "c82ee298a077701100fd99e85374b7e572ebe483fc287fd13cf72a6e5f86d64c",
     "resources/upstream/LICENSE.MIT": "43e325001487de7f09745fbe086b054bb1b70d4ab58060e87153849365b23ff1",
     "resources/upstream/LICENSE.LGPL": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
   },

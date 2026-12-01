@@ -20,7 +20,7 @@
 - Works **globally** or **per page** in your Quarto project.
 
 **Requires JSXGraph 1.14.2 or later.** The default URLs and the bundled offline copy are the
-released JSXGraph 1.14.2; see [the runtime notes](docs/upstream-runtime.md). The
+released JSXGraph 1.14.3; see [the runtime notes](docs/upstream-runtime.md). The
 extension has no workarounds for older versions; if you load an older JSXGraph
 through `src_jxg`, you do so at your own risk (the page then logs a warning to
 the browser console).
@@ -358,7 +358,7 @@ Check out a working example: [example.qmd](example.qmd).
   board whose container gets narrower than its box is cropped at the sides.
   A board that has zero width while hidden still has no drawable picture. The
   bundled offline copy (`jsxgraphcore.js` and `jsxgraph.css`) is JSXGraph
-  1.14.2.
+  1.14.3.
 
 ---
 

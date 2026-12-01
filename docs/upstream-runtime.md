@@ -1,8 +1,8 @@
-# Bundled JSXGraph runtime: release 1.14.2
+# Bundled JSXGraph runtime: release 1.14.3
 
 The default URLs and the bundled offline copy are the released JSXGraph
-1.14.2 from npm (`jsxgraph@1.14.2`, tag `v1.14.2`, commit
-`ecc97f951ad0ed2acfffbad68706e40683635721`). The bundled
+1.14.3 from npm (`jsxgraph@1.14.3`, tag `v1.14.3`, commit
+`0f8690fb1a060b167bfa6f05d5fb63cf0293845c`). The bundled
 `jsxgraphcore.js`, `jsxgraph.css` and the upstream licence texts are the
 package's files, unchanged. Their npm integrity and SHA-256 hashes are in
 `_extensions/jsxgraph/upstream-runtime.json`.

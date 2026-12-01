@@ -130,9 +130,9 @@ test("JSXGraph's resize observer stays on; no fixed pixel size, no own resize re
   assert.doesNotMatch(lua, /board\.updateContainerDims = /);
 });
 
-test('the default script and CSS are exactly the bundled release, JSXGraph 1.14.2', () => {
-  assert.match(lua, /src_jxg = 'https:\/\/cdn\.jsdelivr\.net\/npm\/jsxgraph@1\.14\.2\/distrib\/jsxgraphcore\.js'/);
-  assert.match(lua, /src_css = 'https:\/\/cdn\.jsdelivr\.net\/npm\/jsxgraph@1\.14\.2\/distrib\/jsxgraph\.css'/);
+test('the default script and CSS are exactly the bundled release, JSXGraph 1.14.3', () => {
+  assert.match(lua, /src_jxg = 'https:\/\/cdn\.jsdelivr\.net\/npm\/jsxgraph@1\.14\.3\/distrib\/jsxgraphcore\.js'/);
+  assert.match(lua, /src_css = 'https:\/\/cdn\.jsdelivr\.net\/npm\/jsxgraph@1\.14\.3\/distrib\/jsxgraph\.css'/);
 });
 
 test('a JSXGraph older than 1.14.2 gets one console warning; 1.14.2 and later get none', () => {

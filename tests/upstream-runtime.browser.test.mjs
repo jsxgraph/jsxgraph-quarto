@@ -10,7 +10,7 @@ const lua=readFileSync(new URL('lua/jsxgraph.lua',root),'utf8');
 // The extension's keepaspectratio code, as the bridge script runs it.
 const keepView=lua.slice(lua.indexOf('  function fit(box, width, height)'),lua.indexOf('  JXG.QuartoAssessment = {'));
 test('bundled runtime files match the released package record',()=>{
- assert.equal(receipt.runtimeVersion,'1.14.2');
+ assert.equal(receipt.runtimeVersion,'1.14.3');
  for(const [name,sha] of Object.entries(receipt.files))assert.equal(createHash('sha256').update(readFileSync(new URL(name,root))).digest('hex'),sha);
 });
 const playwright=await loadPlaywright();
