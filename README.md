@@ -309,6 +309,20 @@ Check out a working example: [example.qmd](example.qmd).
 ## Notes
 
 - **SVG export** works for `pdf` and `docx`.  
+- **Progress of the static export.** A board that is exported statically
+  (`out=svg`, and every board in `pdf` and `docx` output) starts Node.js and a
+  browser of its own, which takes a few seconds per board. The filter therefore
+  reports each such board on the console:
+
+  ```
+  JSXGraph: exporting static board 1 of 2 ...
+  JSXGraph: static board 1 of 2 done (50%, 2 s, 2 s in total)
+  ```
+
+  The count is per document; in a project, Quarto's own `[n/m]` line shows
+  which file is being rendered. Interactive boards are fast and are not
+  listed. Times are in whole seconds. `quarto render --quiet` suppresses these
+  lines together with the rest of Quarto's output.
 - **Interactive export** works for `html` and `revealjs`.  
 - Use `echo=true` to display the JSXGraph source code below the board.  
 - Customize layout via `width`, `height`, `style`, and `class`.

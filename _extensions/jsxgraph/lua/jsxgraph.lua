@@ -5,6 +5,8 @@
 
 local EXTENSION_NAME = "JSXGraph"
 local svg_counter = 0
+-- Progress of the static export (out=svg): count, total and start time
+local static_done, static_total, static_start = 0, 0, nil
 
 -- Set Paths
 local script_path = debug.getinfo(1, "S").source:sub(2)
@@ -646,7 +648,14 @@ function createSvg({
 
             local node_cmd = string.format('node "%s" "%s"', file_node_path, file_svg_path)
 
+            static_start = static_start or os.time()
+            local board_start = os.time()
+            io.stderr:write(string.format("JSXGraph: exporting static board %d of %d ...\n", static_done + 1, static_total))
             runNode(node_cmd)
+            static_done = static_done + 1
+            io.stderr:write(string.format("JSXGraph: static board %d of %d done (%d%%, %d s, %d s in total)\n",
+                static_done, static_total, math.floor(100 * static_done / math.max(static_total, 1)),
+                os.time() - board_start, os.time() - static_start))
 
             local img
 
@@ -935,6 +944,14 @@ function Pandoc(doc)
     if type(globalOptions) == "table" then
         for k,v in pairs(globalOptions) do options[k] = pandoc.utils.stringify(v) end
     end
+
+    -- Count the boards that will be exported statically, for the progress output
+    doc:walk({CodeBlock = function(block)
+        if block.classes:includes("jsxgraph") and
+           (not quarto.doc.is_format("html") or (block.attributes.out or options.out) == 'svg') then
+            static_total = static_total + 1
+        end
+    end})
 
     return doc:walk(renderJsxgraph(options))
 end
