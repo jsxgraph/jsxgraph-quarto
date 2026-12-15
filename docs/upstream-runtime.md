@@ -1,8 +1,8 @@
-# Bundled JSXGraph runtime: release 1.14.3
+# Bundled JSXGraph runtime: release 1.14.4
 
 The default URLs and the bundled offline copy are the released JSXGraph
-1.14.3 from npm (`jsxgraph@1.14.3`, tag `v1.14.3`, commit
-`0f8690fb1a060b167bfa6f05d5fb63cf0293845c`). The bundled
+1.14.4 from npm (`jsxgraph@1.14.4`, tag `v1.14.4`, commit
+`d4ca3bbe23454f51c22f9814cc1e76449f6b7c18`). The bundled
 `jsxgraphcore.js`, `jsxgraph.css` and the upstream licence texts are the
 package's files, unchanged. Their npm integrity and SHA-256 hashes are in
 `_extensions/jsxgraph/upstream-runtime.json`.
@@ -21,13 +21,15 @@ code for boards created while hidden. The earlier pin, a build of the
 unreleased 1.15.0-dev (`a3867ae`), is no longer needed: the rest of
 1.15.0-dev is accessibility, keyboard and VML-removal work.
 
-Still open in 1.14.2: when a `keepaspectratio` board's container gets
-narrower than the box, JSXGraph keeps the vertical extent and crops the
-sides. For example, `boundingbox: [0, 6, 14, 0]` at 600×150 px, narrowed to
-273×150 px, shows x 1.54…12.46 instead of 0…14, and the navigation bar's
-home button (`zoom100`) crops it the same way. The extension still fits such
-a board's whole view on resize and on the home button; the browser tests
-check both sides of this.
+Since 1.14.3, JSXGraph keeps the whole box of a `keepaspectratio` board when
+its container becomes narrower than the box (1.14.3: "Correct handling of
+invisible JSXGraph boards with keepAspectRatio:true that become visible or
+resized"). For example, `boundingbox: [0, 6, 14, 0]` at 600×150 px, narrowed to
+273×150 px, shows x 0…14 in 1.14.4 without any help from the extension; in
+1.14.2 it showed x 1.54…12.46. Still open in 1.14.4: the navigation bar's home
+button (`zoom100`) crops a narrowed board that way, and the extension's code
+still fits the whole view there. The browser tests check both cases; the
+extension's own fit on resize is now redundant but harmless.
 
 The integration of upstream `main` at `a95610d` retains its `overflow:hidden`
 on the iframe's `html,body`, suppressing frame scrollbars without replacing
