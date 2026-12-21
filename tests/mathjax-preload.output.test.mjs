@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { BASE_COMMIT, cleanup, extensionDir, extensionAtRevision, findQuarto, normalizeIds, normalizePage, renderProject } from './support/render.mjs';
 
 const quarto = findQuarto();
@@ -74,7 +75,19 @@ test('unconfigured output differs from the release-runtime baseline only by ifra
   const lua = readFileSync(luaFile, 'utf8');
   const updated = lua.replace(/(jsxgraph@)\d+\.\d+\.\d+(\/distrib\/)/g, '$1' + runtime + '$2');
   assert.notEqual(updated, lua, 'the baseline names a JSXGraph version in its default URLs');
-  writeFileSync(luaFile, updated);
+  // Allow exactly the reviewed keepView change. Pin both helper bodies so
+  // any further change fails, and still compare every byte of each frame.
+  function viewHelper(source, digest) {
+    const begin = source.indexOf('  const finite = (box)');
+    const end = source.indexOf('  if (JXG.JSXGraph && typeof JXG.JSXGraph.initBoard', begin);
+    const body = source.slice(begin, end);
+    assert.equal(createHash('sha256').update(body).digest('hex'), digest, 'reviewed keepView code');
+    return body;
+  }
+  const previous = viewHelper(updated, '4c4a88a4e7cafa03c10a466c3333757988b87f87d1801620d827f3fb550e91ae');
+  const current = viewHelper(readFileSync(join(extensionDir, 'lua/jsxgraph.lua'), 'utf8'),
+    '0c457bc1846b2319be87aea5609b91c0cb3edfdb6390b78e12493867291ae46a');
+  writeFileSync(luaFile, updated.replace(previous, () => current));
   const docs = {
     'plain.qmd': qmd(null),
     'options.qmd': qmd(['width: 321', 'height: 222', 'class: boardclass', 'src_mjx: https://example.test/mj.js?a=1&b=2',
