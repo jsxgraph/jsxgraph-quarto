@@ -710,21 +710,20 @@ board%s.reload = function() { window.location.reload(); };
   let registration = null;
 
   async function svgToPng(dataUri, board) {
-    return new Promise((resolve, reject) => {
-      const image = new Image();
-      image.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(board.canvasWidth || image.width || 800));
-        canvas.height = Math.max(1, Math.round(board.canvasHeight || image.height || 600));
-        const context = canvas.getContext('2d');
-        context.fillStyle = '#ffffff';
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/png'));
-      };
+    const image = new Image();
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
       image.onerror = () => reject(new Error('Could not render the JSXGraph board'));
       image.src = dataUri;
     });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(board.canvasWidth || image.width || 800));
+    canvas.height = Math.max(1, Math.round(board.canvasHeight || image.height || 600));
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/png');
   }
 
   function resolveBoard(spec) {
@@ -846,11 +845,12 @@ board%s.reload = function() { window.location.reload(); };
     try {
       if (!registration) throw new Error('No JSXGraph assessment response is registered');
       const raw = await registration.response();
-      reply.payload = JSON.parse(JSON.stringify(raw));
+      const serialized = JSON.stringify(raw);
+      reply.payload = JSON.parse(serialized);
       if (message.includeAI && registration.ai) {
         const aiSpec = registration.ai;
         const summary = typeof aiSpec.summary === 'function'
-          ? await aiSpec.summary(reply.payload)
+          ? await aiSpec.summary(JSON.parse(serialized))
           : aiSpec.summary;
         reply.ai = {};
         if (summary !== undefined) reply.ai.summary = summary;
@@ -862,10 +862,13 @@ board%s.reload = function() { window.location.reload(); };
           reply.ai.image = await svgToPng(board.renderer.dumpToDataURI(false), board);
         }
       }
+      window.parent.postMessage(reply, '*');
     } catch (error) {
+      delete reply.payload;
+      delete reply.ai;
       reply.error = error && error.message ? error.message : String(error);
+      window.parent.postMessage(reply, '*');
     }
-    window.parent.postMessage(reply, '*');
   });
 })();
 ]], assessment_id, id)

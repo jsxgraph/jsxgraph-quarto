@@ -58,7 +58,7 @@ test('an unset, empty or blank option gives the same frame as no option', { skip
 });
 
 // Needs BASE_COMMIT (see tests/support/render.mjs) in the git clone; skipped without it.
-test('unconfigured output differs from the release-runtime baseline only by iframe overflow CSS', { skip: skip || false }, (t) => {
+test('unconfigured output differs from the release-runtime baseline only by reviewed CSS and assessment changes', { skip: skip || false }, (t) => {
   const baseRev = extensionAtRevision(BASE_COMMIT);
   if (!baseRev) { t.skip('commit ' + BASE_COMMIT + ' is not in this git clone'); return; }
   const docs = {
@@ -85,7 +85,19 @@ test('unconfigured output differs from the release-runtime baseline only by ifra
       const after = 'html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;}';
       for (const frame of old.frames) {
         assert.ok(frame.html.includes(before), 'baseline iframe CSS found');
-        const expected = frame.html.replace(before, after);
+        // Allow only the reviewed payload isolation and error cleanup edits
+        // to the assessment bridge. Keep the rest of the frame byte-exact.
+        const expected = frame.html.replace(before, after)
+          .replace('    return new Promise((resolve, reject) => {\n      const image = new Image();\n      image.onload = () => {',
+            "    const image = new Image();\n    await new Promise((resolve, reject) => {\n      image.onload = resolve;")
+          .replace(/(        const canvas = [\s\S]*?)        resolve\(canvas.toDataURL\('image\/png'\)\);\n      \};\n(      image.onerror = [^\n]+\n      image.src = dataUri;\n    \}\);)/,
+            (_, draw, load) => load + '\n' + draw.replace(/^    /gm, '') + "    return canvas.toDataURL('image/png');")
+          .replace('reply.payload = JSON.parse(JSON.stringify(raw));',
+            'const serialized = JSON.stringify(raw);\n      reply.payload = JSON.parse(serialized);')
+          .replace('aiSpec.summary(reply.payload)', 'aiSpec.summary(JSON.parse(serialized))')
+          .replace("    }\n    window.parent.postMessage(reply, '*');", "      window.parent.postMessage(reply, '*');\n    }")
+          .replace('    } catch (error) {\n      reply.error = error &&',
+            "      window.parent.postMessage(reply, '*');\n    } catch (error) {\n      delete reply.payload;\n      delete reply.ai;\n      reply.error = error &&");
         old.html = old.html.replace(Buffer.from(frame.html).toString('base64'), Buffer.from(expected).toString('base64'));
         frame.html = expected;
       }
