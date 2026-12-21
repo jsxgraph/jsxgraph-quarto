@@ -936,10 +936,10 @@ function Pandoc(doc)
         echo = false,
         unit = 'px',
         reload = false,
-        -- Exactly the released JSXGraph 1.14.3 that the extension
+        -- Exactly the released JSXGraph 1.14.4 that the extension
         -- bundles (the same files as the offline copy).
-        src_jxg = 'https://cdn.jsdelivr.net/npm/jsxgraph@1.14.3/distrib/jsxgraphcore.js',
-        src_css = 'https://cdn.jsdelivr.net/npm/jsxgraph@1.14.3/distrib/jsxgraph.css',
+        src_jxg = 'https://cdn.jsdelivr.net/npm/jsxgraph@1.14.4/distrib/jsxgraphcore.js',
+        src_css = 'https://cdn.jsdelivr.net/npm/jsxgraph@1.14.4/distrib/jsxgraph.css',
         src_mjx = 'https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-svg.js'
     }
 

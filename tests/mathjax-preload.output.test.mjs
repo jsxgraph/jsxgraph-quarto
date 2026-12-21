@@ -8,7 +8,9 @@
 // Run with `node --test tests/mathjax-preload.output.test.mjs` (or `node --test`).
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BASE_COMMIT, cleanup, extensionAtRevision, findQuarto, normalizeIds, normalizePage, renderProject } from './support/render.mjs';
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { BASE_COMMIT, cleanup, extensionDir, extensionAtRevision, findQuarto, normalizeIds, normalizePage, renderProject } from './support/render.mjs';
 
 const quarto = findQuarto();
 const skip = quarto ? false : 'Quarto not found (set QUARTO or put quarto on the PATH)';
@@ -61,6 +63,18 @@ test('an unset, empty or blank option gives the same frame as no option', { skip
 test('unconfigured output differs from the release-runtime baseline only by reviewed CSS and assessment changes', { skip: skip || false }, (t) => {
   const baseRev = extensionAtRevision(BASE_COMMIT);
   if (!baseRev) { t.skip('commit ' + BASE_COMMIT + ' is not in this git clone'); return; }
+  // The baseline predates the current JSXGraph release. Give its copy of the
+  // extension the current runtime (the bundled files, and the exact version in the
+  // default CDN URLs), so that the comparison is of the extension's output alone.
+  for (const file of ['resources/js/jsxgraphcore.js', 'resources/css/jsxgraph.css']) {
+    copyFileSync(join(extensionDir, file), join(baseRev.extension, file));
+  }
+  const runtime = JSON.parse(readFileSync(join(extensionDir, 'upstream-runtime.json'), 'utf8')).runtimeVersion;
+  const luaFile = join(baseRev.extension, 'lua', 'jsxgraph.lua');
+  const lua = readFileSync(luaFile, 'utf8');
+  const updated = lua.replace(/(jsxgraph@)\d+\.\d+\.\d+(\/distrib\/)/g, '$1' + runtime + '$2');
+  assert.notEqual(updated, lua, 'the baseline names a JSXGraph version in its default URLs');
+  writeFileSync(luaFile, updated);
   const docs = {
     'plain.qmd': qmd(null),
     'options.qmd': qmd(['width: 321', 'height: 222', 'class: boardclass', 'src_mjx: https://example.test/mj.js?a=1&b=2',
