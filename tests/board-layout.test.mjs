@@ -91,7 +91,9 @@ function setup(version = '1.14.2') {
   const context = {
     JXG, console: {warn: (...a) => warnings.push(a)},
     document: {readyState: 'complete'},
-    addEventListener() {},
+    addEventListener(type, listener) {
+      if (type === 'message') this.receive = listener;
+    },
     __container: {clientWidth: 0, clientHeight: 0},
   };
   context.window = context;
@@ -109,8 +111,64 @@ function setup(version = '1.14.2') {
     },
   };
 }
+
+function assessment() {
+  const { context } = setup();
+  const replies = [];
+  context.postMessage = (message) => replies.push(structuredClone(message));
+  return {
+    context,
+    register: context.JXG.QuartoAssessment.register,
+    replies,
+    request(requestId, includeAI = true) {
+      return context.receive({ source: vm.runInContext('window.parent', context), data: {
+        protocol: 'jsxgraph-quarto-assessment', version: 1, assessmentId: 'a1',
+        type: 'request', requestId, includeAI
+      } });
+    },
+  };
+}
+
 const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-9);
 const contains = (o, i) => o[0] <= i[0] + 1e-9 && o[1] >= i[1] - 1e-9 && o[2] >= i[2] - 1e-9 && o[3] <= i[3] + 1e-9;
+
+test('a rejected registration leaves the last valid provider available', async () => {
+  const { register, request, replies } = assessment();
+  register(() => 42);
+  assert.throws(() => register({}), /requires a response function/);
+  await request('retry');
+  assert.equal(replies[0].payload, 42);
+});
+
+test('an in-flight assessment uses the same provider for the answer and summary', async () => {
+  const { register, request, replies } = assessment();
+  let finish;
+  const pending = new Promise(resolve => { finish = resolve; });
+  register({ response: () => pending, ai: { summary: () => 'first' } });
+  const first = request('old');
+  register({ response: () => 2, ai: { summary: () => 'second' } });
+  await request('new');
+  finish(1);
+  await first;
+  assert.deepEqual(replies.map(({ requestId, payload, ai }) => [requestId, payload, ai.summary]),
+    [['new', 2, 'second'], ['old', 1, 'first']]);
+});
+
+test('re-registering during an async summary does not switch the board used for the image', async () => {
+  const { register, request, replies } = assessment();
+  const boards = [];
+  const board = id => () => { boards.push(id); return null; };
+  register({
+    board: board('first'), response: () => 1,
+    ai: { render: true, summary: async () => {
+      register({ board: board('second'), response: () => 2 });
+      return 'first';
+    } },
+  });
+  await request('old');
+  assert.deepEqual(boards, ['first']);
+  assert.match(replies[0].error, /No renderable JSXGraph board/);
+});
 
 test('the board code is inserted unchanged; BOARDID comes from the bridge script', () => {
   assert.doesNotMatch(lua, /use strict%2/, 'no rewriting around a use strict directive');
