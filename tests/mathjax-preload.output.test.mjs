@@ -6,6 +6,7 @@
 // skipped. The baseline comparison also needs the reviewed release-runtime
 // commit in this git clone (`git fetch` the branch history if missing).
 // Run with `node --test tests/mathjax-preload.output.test.mjs` (or `node --test`).
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
@@ -85,6 +86,17 @@ test('unconfigured output differs from the release-runtime baseline only by revi
   };
   const heads = [], bases = [];
   try {
+    // Carry the exact registration changes into the baseline. The rest of
+    // the bridge, including the response format, must still match byte for byte.
+    const filter = baseRev.extension + '/lua/jsxgraph.lua';
+    const source = fs.readFileSync(filter, 'utf8');
+    fs.writeFileSync(filter, source
+      .replace('let registration = null;', 'let currentRegistration = null;')
+      .replace('registration = typeof spec', 'const registration = typeof spec')
+      .replace("      }\n    }\n  };\n\n  window.addEventListener('message',",
+        "      }\n      currentRegistration = registration;\n    }\n  };\n\n  window.addEventListener('message',")
+      .replace('!registration && document.readyState', '!currentRegistration && document.readyState')
+      .replace('const reply = {', 'const registration = currentRegistration;\n    const reply = {'));
     for (const [doc, text] of Object.entries(docs)) {
       const head = render({ [doc]: text }, doc);
       const old = render({ [doc]: text }, doc, { extension: baseRev.extension });

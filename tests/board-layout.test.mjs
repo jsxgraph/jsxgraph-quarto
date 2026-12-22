@@ -132,6 +132,44 @@ function assessment() {
 const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-9);
 const contains = (o, i) => o[0] <= i[0] + 1e-9 && o[1] >= i[1] - 1e-9 && o[2] >= i[2] - 1e-9 && o[3] <= i[3] + 1e-9;
 
+test('a rejected registration leaves the last valid provider available', async () => {
+  const { register, request, replies } = assessment();
+  register(() => 42);
+  assert.throws(() => register({}), /requires a response function/);
+  await request('retry');
+  assert.equal(replies[0].payload, 42);
+});
+
+test('an in-flight assessment uses the same provider for the answer and summary', async () => {
+  const { register, request, replies } = assessment();
+  let finish;
+  const pending = new Promise(resolve => { finish = resolve; });
+  register({ response: () => pending, ai: { summary: () => 'first' } });
+  const first = request('old');
+  register({ response: () => 2, ai: { summary: () => 'second' } });
+  await request('new');
+  finish(1);
+  await first;
+  assert.deepEqual(replies.map(({ requestId, payload, ai }) => [requestId, payload, ai.summary]),
+    [['new', 2, 'second'], ['old', 1, 'first']]);
+});
+
+test('re-registering during an async summary does not switch the board used for the image', async () => {
+  const { register, request, replies } = assessment();
+  const boards = [];
+  const board = id => () => { boards.push(id); return null; };
+  register({
+    board: board('first'), response: () => 1,
+    ai: { render: true, summary: async () => {
+      register({ board: board('second'), response: () => 2 });
+      return 'first';
+    } },
+  });
+  await request('old');
+  assert.deepEqual(boards, ['first']);
+  assert.match(replies[0].error, /No renderable JSXGraph board/);
+});
+
 test('the board code is inserted unchanged; BOARDID comes from the bridge script', () => {
   assert.doesNotMatch(lua, /use strict%2/, 'no rewriting around a use strict directive');
   assert.match(lua, /window\.BOARDID = %q;/);

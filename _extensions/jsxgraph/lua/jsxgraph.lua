@@ -707,7 +707,7 @@ board%s.reload = function() { window.location.reload(); };
   // Set here, so the board code is not changed ('use strict' stays first);
   // a window property, so page code may still declare its own BOARDID.
   window.BOARDID = %q;
-  let registration = null;
+  let currentRegistration = null;
 
   async function svgToPng(dataUri, board) {
     const image = new Image();
@@ -811,10 +811,11 @@ board%s.reload = function() { window.location.reload(); };
 
   JXG.QuartoAssessment = {
     register(spec) {
-      registration = typeof spec === 'function' ? { response: spec } : spec;
+      const registration = typeof spec === 'function' ? { response: spec } : spec;
       if (!registration || typeof registration.response !== 'function') {
         throw new TypeError('Assessment registration requires a response function');
       }
+      currentRegistration = registration;
     }
   };
 
@@ -828,13 +829,14 @@ board%s.reload = function() { window.location.reload(); };
     if (message.type !== 'request') return;
     // Board code may register in a load handler: wait for the page's load
     // event (MathJax may still be loading), at most a few seconds.
-    if (!registration && document.readyState !== 'complete') {
+    if (!currentRegistration && document.readyState !== 'complete') {
       await new Promise((resolve) => {
         window.addEventListener('load', resolve, {once: true});
         setTimeout(resolve, 3000);
       });
     }
 
+    const registration = currentRegistration;
     const reply = {
       protocol,
       version,
