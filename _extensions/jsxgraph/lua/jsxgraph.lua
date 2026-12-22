@@ -923,6 +923,14 @@ board%s.reload = function() { window.location.reload(); };
 end
 
 function Pandoc(doc)
+    local manifest = joinPath(extension_dir, "upstream-runtime.json")
+    local ok, runtime = pcall(quarto.json.decode, readBinary(manifest))
+    local version = ok and type(runtime) == "table" and runtime.runtimeVersion
+    if type(version) ~= "string" or not version:match("^%d+%.%d+%.%d+$") then
+        failRender("Expected runtimeVersion in " .. manifest .. " to be an exact JSXGraph release (x.y.z)")
+    end
+    local cdn = "https://cdn.jsdelivr.net/npm/jsxgraph@" .. version .. "/distrib/"
+
     local options = {
         iframe_id = nil,
         assessment_id = nil,
@@ -937,10 +945,8 @@ function Pandoc(doc)
         echo = false,
         unit = 'px',
         reload = false,
-        -- Exactly the released JSXGraph 1.14.4 that the extension
-        -- bundles (the same files as the offline copy).
-        src_jxg = 'https://cdn.jsdelivr.net/npm/jsxgraph@1.14.4/distrib/jsxgraphcore.js',
-        src_css = 'https://cdn.jsdelivr.net/npm/jsxgraph@1.14.4/distrib/jsxgraph.css',
+        src_jxg = cdn .. "jsxgraphcore.js",
+        src_css = cdn .. "jsxgraph.css",
         src_mjx = 'https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-svg.js'
     }
 

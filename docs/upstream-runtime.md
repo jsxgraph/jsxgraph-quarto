@@ -1,15 +1,30 @@
-# Bundled JSXGraph runtime: release 1.14.4
+# Bundled JSXGraph runtime
 
-The default URLs and the bundled offline copy are the released JSXGraph
-1.14.4 from npm (`jsxgraph@1.14.4`, tag `v1.14.4`, commit
-`d4ca3bbe23454f51c22f9814cc1e76449f6b7c18`). The bundled
-`jsxgraphcore.js`, `jsxgraph.css` and the upstream licence texts are the
-package's files, unchanged. Their npm integrity and SHA-256 hashes are in
-`_extensions/jsxgraph/upstream-runtime.json`.
-`python scripts/fetch-upstream-runtime.py --check` downloads the package,
-verifies its integrity and compares every bundled byte; the GitHub workflow
-runs the same check. Without `--check` the script writes the files, which is
-how the next release is brought in after its record is updated.
+The [runtime record](../_extensions/jsxgraph/upstream-runtime.json) sets
+`runtimeVersion` once. The Quarto filter reads it from the installed extension
+to build the default jsDelivr URLs for JavaScript and CSS. Offline boards use
+the same release from npm. Rendering requires no release lookup.
+
+## Updating the release
+
+From the repository root, replace `X.Y.Z` with an exact release number and run
+
+```sh
+python3 scripts/fetch-upstream-runtime.py --update X.Y.Z
+python3 scripts/fetch-upstream-runtime.py --check
+```
+
+The update resolves the Git commit of tag `vX.Y.Z`, reads the npm integrity
+value for `jsxgraph@X.Y.Z` and verifies the archive and package identity.
+It copies the original JavaScript, CSS and licence files and records their
+SHA-256 hashes. Review and commit the runtime record and bundled files together.
+The Quarto extension version and minimum supported JSXGraph version are separate.
+
+The GitHub workflow runs `--check`. It compares the npm archive and installed
+files against the recorded integrity and hashes without writing anything.
+Running the script without arguments restores the pinned files.
+
+## Resize behaviour
 
 1.14.2 contains the three upstream resize fixes of 22–24 October
 (afe77cfe, 3e5ea5ff, 1096eb30; on `develop` as 2c9118da, 8440645e, 64282a36).
@@ -21,7 +36,7 @@ code for boards created while hidden. The earlier pin, a build of the
 unreleased 1.15.0-dev (`a3867ae`), is no longer needed: the rest of
 1.15.0-dev is accessibility, keyboard and VML-removal work.
 
-After the initial resize measurement, JSXGraph 1.14.4 fits the full requested
+After the initial resize measurement, the bundled runtime fits the full requested
 box of a `keepaspectratio` board when its container narrows. Two cases still
 need the extension's help. The navigation bar's home button (`zoom100`) can
 crop a narrow board. Also, a resize before the first observer delivery can
@@ -38,7 +53,6 @@ restored: JSXGraph's own ResizeObserver follows the container on every resize.
 `tests/iframe-resize.browser.test.mjs` renders the actual sandboxed data iframe
 with Quarto, repeatedly narrows and widens it, hides and shows it, and checks
 canvas/SVG dimensions, percentage container styles, the whole box and home.
-The bundled core and CSS are byte-identical to upstream `main` at that commit.
 
 A truly hidden percentage-width board still has zero width until shown and
 has no drawable hidden image. View recovery and hidden-image capture are

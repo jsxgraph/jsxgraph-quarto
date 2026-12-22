@@ -19,11 +19,10 @@
 - A reusable free-placement editor for simple undirected graphs.
 - Works **globally** or **per page** in your Quarto project.
 
-**Requires JSXGraph 1.14.2 or later.** The default URLs and the bundled offline copy are the
-released JSXGraph 1.14.4; see [the runtime notes](docs/upstream-runtime.md). The
-extension has no workarounds for older versions; if you load an older JSXGraph
-through `src_jxg`, you do so at your own risk (the page then logs a warning to
-the browser console).
+**Requires JSXGraph 1.14.2 or later.** The default URLs and offline files use
+the same [pinned release](_extensions/jsxgraph/upstream-runtime.json).
+If you select an older version through `src_jxg`, the extension logs a browser
+console warning. See the [runtime notes](docs/upstream-runtime.md) for details.
 
 ---
 
@@ -109,8 +108,8 @@ filters:
 | `iframe_id`    | Adds `id="frame_id"` to the `<iframe>` containing the JSXGraph illustration.   | —        |
 | `out`          | Static export with `svg`; interactive html export with `js`.                   | `js`     |
 | `reload`       | Shows a reload button.                                                         | `false`  |
-| `src_css`      | URL of `jsxgraph.css`; any other value selects the bundled copy (interactive output). | jsDelivr, JSXGraph 1.14.4 (exact) |
-| `src_jxg`      | URL of `jsxgraphcore.js`; any other value selects the bundled copy (interactive output). | jsDelivr, JSXGraph 1.14.4 (exact) |
+| `src_css`      | URL of `jsxgraph.css`; any other value selects the bundled copy (interactive output). | jsDelivr, bundled release |
+| `src_jxg`      | URL of `jsxgraphcore.js`; any other value selects the bundled copy (interactive output). | jsDelivr, bundled release |
 | `src_css_pre`  | CSS files loaded before `src_css`, separated by spaces (see [Additional JavaScript and CSS files](#additional-javascript-and-css-files)). | none |
 | `src_css_post` | CSS files loaded after `src_css` and after the extension's own frame CSS, separated by spaces. | none |
 | `src_jxg_pre`  | JavaScript files loaded before `src_jxg`, separated by spaces.                 | none |
@@ -212,9 +211,9 @@ options, and host integration contract are documented in
 
 ## Asset loading
 
-Interactive output uses the jsDelivr JSXGraph JavaScript and CSS URLs by
-default, pinned exactly to the released JSXGraph 1.14.4 (`jsxgraph@1.14.4`). A
-project can set `src_jxg` and `src_css` to other HTTP(S) URLs, which are
+Interactive output loads JSXGraph JavaScript and CSS from jsDelivr by default.
+Both URLs use `runtimeVersion` from the [runtime record](_extensions/jsxgraph/upstream-runtime.json).
+A project can set `src_jxg` and `src_css` to other HTTP(S) URLs, which are
 preserved as supplied. Any other value (a local path, say) selects the bundled
 copy of `jsxgraphcore.js` and `jsxgraph.css`, which is embedded as a data URL;
 the path itself is not read. The bundled resources therefore remain available
@@ -356,9 +355,7 @@ Check out a working example: [example.qmd](example.qmd).
   the extension has no code of its own for boards created while hidden.
   Still open in 1.14.2, and covered by the extension: a `keepaspectratio`
   board whose container gets narrower than its box is cropped at the sides.
-  A board that has zero width while hidden still has no drawable picture. The
-  bundled offline copy (`jsxgraphcore.js` and `jsxgraph.css`) is JSXGraph
-  1.14.4.
+  A board that has zero width while hidden still has no drawable picture.
 
 ---
 
