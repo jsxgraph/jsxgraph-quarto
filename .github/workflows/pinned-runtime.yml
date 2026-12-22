@@ -13,4 +13,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python tests/test_runtime.py
       - run: python scripts/fetch-upstream-runtime.py --check

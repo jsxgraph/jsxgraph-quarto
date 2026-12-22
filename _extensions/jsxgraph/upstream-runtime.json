@@ -1,13 +1,10 @@
 {
-  "v": 2,
+  "v": 3,
   "repository": "jsxgraph/jsxgraph",
-  "tag": "v1.14.4",
   "commit": "d4ca3bbe23454f51c22f9814cc1e76449f6b7c18",
   "runtimeVersion": "1.14.4",
   "npm": {
     "package": "jsxgraph",
-    "version": "1.14.4",
-    "tarball": "https://registry.npmjs.org/jsxgraph/-/jsxgraph-1.14.4.tgz",
     "integrity": "sha512-RefWP1eJxgbOdKXCXbEUnwb+t+CX9kzqg6zWblTSVPa9liBSCS805WdfY7XRxv0wnpdMMkJUGkXf/FJHa54Qxw=="
   },
   "sources": {
