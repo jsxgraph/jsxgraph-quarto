@@ -675,7 +675,7 @@ function createSvg({
             end
         else
 
-            if (options.reload) then
+            if options.reload == true or options.reload == "true" then
                 jsxgraph = jsxgraph .. string.format([[
 
 const board%s = Object.values(JXG.boards) .find(b => b.container === %q);
