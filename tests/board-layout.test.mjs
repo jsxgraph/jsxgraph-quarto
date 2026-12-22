@@ -40,6 +40,9 @@ function setup(version = '1.14.2') {
     }
   }
   Object.assign(Board.prototype, {
+    on(name, handler) {
+      if (name === 'boundingbox') this.onBox = handler;
+    },
     setBoundingBox(box, keep, setZoom = 'reset') {
       if (setZoom === 'reset') this.zoomX = this.zoomY = 1;
       if (keep) {
@@ -47,6 +50,7 @@ function setup(version = '1.14.2') {
         this.box = [cx - hw, box[1], cx + hw, box[3]];
       } else this.box = box.slice();
       this.keepaspectratio = !!keep;
+      this.onBox?.();
       return this;
     },
     getBoundingBox() { return this.box.slice(); },

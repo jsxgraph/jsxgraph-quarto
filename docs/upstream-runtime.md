@@ -21,15 +21,15 @@ code for boards created while hidden. The earlier pin, a build of the
 unreleased 1.15.0-dev (`a3867ae`), is no longer needed: the rest of
 1.15.0-dev is accessibility, keyboard and VML-removal work.
 
-Since 1.14.3, JSXGraph keeps the whole box of a `keepaspectratio` board when
-its container becomes narrower than the box (1.14.3: "Correct handling of
-invisible JSXGraph boards with keepAspectRatio:true that become visible or
-resized"). For example, `boundingbox: [0, 6, 14, 0]` at 600×150 px, narrowed to
-273×150 px, shows x 0…14 in 1.14.4 without any help from the extension; in
-1.14.2 it showed x 1.54…12.46. Still open in 1.14.4: the navigation bar's home
-button (`zoom100`) crops a narrowed board that way, and the extension's code
-still fits the whole view there. The browser tests check both cases; the
-extension's own fit on resize is now redundant but harmless.
+After the initial resize measurement, JSXGraph 1.14.4 fits the full requested
+box of a `keepaspectratio` board when its container narrows. Two cases still
+need the extension's help. The navigation bar's home button (`zoom100`) can
+crop a narrow board. Also, a resize before the first observer delivery can
+combine the new width with the old scale. For `boundingbox: [0, 6, 14, 0]`,
+a board narrowed from 600×200 to 273×200 px then shows x from −2 to 6.19.
+The bridge remembers requested boxes and records pans on the board's
+`boundingbox` event, so a partial view during resizing cannot overwrite them.
+The browser tests exercise an immediate resize with and without a pan.
 
 The integration of upstream `main` at `a95610d` retains its `overflow:hidden`
 on the iframe's `html,body`, suppressing frame scrollbars without replacing

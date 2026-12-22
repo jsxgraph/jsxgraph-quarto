@@ -759,42 +759,41 @@ board%s.reload = function() { window.location.reload(); };
     return [cx - hx, cy + hy, cx + hx, cy - hy];
   }
   const finite = (box) => Array.isArray(box) && box.length === 4 && box.every(Number.isFinite);
-  const same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 1e-9 * Math.max(1, Math.abs(v)));
   function keepView(board) {
     const proto = JXG.Board.prototype;
-    let view = board.attr.boundingbox.slice();
-    let shown = board.canvasWidth > 0 && board.canvasHeight > 0, last = board.getBoundingBox(), own = false;
+    let view = board.attr.boundingbox.slice(), fitting = false;
+    // A pan moves the origin. Save it at that point, before updateContainerDims
+    // changes the canvas size or units. By resizeContainer the bounds can mix
+    // the new width with the old scale, especially on the very first resize.
+    board.on('boundingbox', () => {
+      if (fitting) return;
+      const box = board.getBoundingBox();
+      if (finite(box)) view = box.slice();
+    });
     board.setBoundingBox = function (box, keepaspectratio, setZoom) {
-      // zoom100 (the navigation bar's home button) asks for the initial box
-      // with JSXGraph's rule, which may crop it: fit it as initBoard does.
-      if (!own && keepaspectratio && setZoom === 'reset' && box === this.attr.boundingbox &&
-          this.canvasWidth > 0 && this.canvasHeight > 0) {
-        view = box.slice();
-        own = true;
-        try {
+      if (fitting) return proto.setBoundingBox.apply(this, arguments);
+      if (finite(box)) view = box.slice();
+      fitting = true;
+      try {
+        // Fit the whole initial box on zoom100 (the navigation bar's home button).
+        if (keepaspectratio && setZoom === 'reset' && box === this.attr.boundingbox &&
+            this.canvasWidth > 0 && this.canvasHeight > 0) {
           proto.setBoundingBox.call(this, fit(view, this.canvasWidth, this.canvasHeight), false, 'reset');
           this.keepaspectratio = true;
-        } finally { own = false; }
-        last = this.getBoundingBox();
-        return this;
-      }
-      if (!own && finite(box)) view = box.slice();
-      proto.setBoundingBox.apply(this, arguments);
-      if (!own) last = this.getBoundingBox();
+        } else {
+          proto.setBoundingBox.apply(this, arguments);
+        }
+      } finally { fitting = false; }
       return this;
     };
     board.resizeContainer = function (w, h, dontset, dontSetBoundingBox) {
       if (dontSetBoundingBox || !(w > 0 && h > 0) || !this.keepaspectratio) return proto.resizeContainer.apply(this, arguments);
-      const current = this.getBoundingBox();
-      if (shown && finite(current) && !same(current, last)) view = current.slice();  // panned since
-      proto.resizeContainer.call(this, w, h, dontset, true);
-      own = true;
+      fitting = true;
       try {
-        this.setBoundingBox(fit(view, w, h), false, 'keep');  // keeps the zoom factors
+        proto.resizeContainer.call(this, w, h, dontset, true);
+        proto.setBoundingBox.call(this, fit(view, w, h), false, 'keep');  // keeps the zoom factors
         this.keepaspectratio = true;
-      } finally { own = false; }
-      shown = true;
-      last = this.getBoundingBox();
+      } finally { fitting = false; }
       return this;
     };
   }

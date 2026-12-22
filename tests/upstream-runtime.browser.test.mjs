@@ -38,9 +38,43 @@ for(const name of (process.env.JXG_TEST_BROWSERS || 'chromium').split(',')) {
    assert.deepEqual(actual.bbox,expected.bbox);assert.deepEqual(actual.units,[40,20]);assert.deepEqual(actual.origin,[50,250]);
   }finally{await browser.close();}
  });
- // JSXGraph fixed this in 1.14.3 ("invisible boards with keepAspectRatio:true that
- // become visible or resized"): it now keeps the whole box on its own. The
- // extension's code does no harm and gives the same view.
+ for (const pan of [false, true]) {
+  test((pan ? 'a panned view survives' : 'the requested view survives') + ' the first resize before observer delivery in ' + name,
+    {skip:!playwright && 'Playwright unavailable'}, async () => {
+    const browser = await open(name);
+    try {
+      const page = await browser.newPage();
+      await page.setContent('<div id="box" style="width:600px;height:200px"></div>');
+      await page.addScriptTag({path:fileURLToPath(new URL('resources/js/jsxgraphcore.js',root))});
+      await page.addScriptTag({content:keepView});
+      // Run in a single task. initBoard sets canvasWidth immediately, but the
+      // first ResizeObserver measurement may already see the narrower width.
+      const result = await page.evaluate(pan => {
+        const requested = [0, 6, 14, 0];
+        const b = JXG.JSXGraph.initBoard('box', {
+          boundingbox: requested, keepaspectratio:true, axis:false, showCopyright:false, showNavigation:false
+        });
+        if (pan) b.moveOrigin(b.origin.scrCoords[1] + 100, b.origin.scrCoords[2] + 50);
+        const start = b.getBoundingBox();
+        const resize = width => {
+          b.containerObj.style.width = width + 'px';
+          b.updateContainerDims(width, 200);
+          return b.getBoundingBox();
+        };
+        return {start, target:pan ? start : requested, narrow:resize(273), wide:resize(600)};
+      }, pan);
+      const {start, target, narrow, wide} = result;
+      if (pan) assert.ok(start[0] < -4 && start[1] > 7, 'the pan moved both axes');
+      assert.ok(narrow[0] <= target[0] + 1e-8 && narrow[1] >= target[1] - 1e-8 &&
+          narrow[2] >= target[2] - 1e-8 && narrow[3] <= target[3] + 1e-8, 'whole view on first resize: ' + narrow);
+      assert.ok(wide.every((v, i) => Math.abs(v - start[i]) < 1e-8), 'same view after widening: ' + wide);
+    } finally {
+      await browser.close();
+    }
+  });
+ }
+ // Once the first measurement has been delivered, the core fits the whole
+ // requested box on its own. Both paths should agree on this settled case.
  test('a narrowed keepaspectratio board shows its whole box, with JSXGraph alone and with the extension\'s code in '+name,{skip:!playwright && 'Playwright unavailable'},async()=>{
   const browser=await open(name);
   try{
