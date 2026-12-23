@@ -118,6 +118,12 @@ local function calculateDimensions(widthStr, heightStr, aspectStr)
     return tostring(width), tostring(height)
 end
 
+-- Stop the render with a message. Quarto replaces the global error() by a
+-- function that only logs, so the render would go on; assert() really raises.
+local function failRender(message)
+    assert(false, message)
+end
+
 -- Node runner
 local function runNode(node_cmd)
     local project_dir = pandoc.path.directory(PANDOC_STATE.output_file or ".")
@@ -129,7 +135,9 @@ local function runNode(node_cmd)
     end
     local full_cmd = cd_cmd .. node_cmd
     local ok, _, code = os.execute(full_cmd)
-    if not ok or code ~= 0 then error("Node.js execution failed: " .. node_cmd) end
+    if not ok or code ~= 0 then
+        failRender("JSXGraph: Node.js execution failed: " .. node_cmd)
+    end
 end
 
 -- Join path
@@ -149,12 +157,6 @@ end
 
 -- Pre-loader script for the interactive iframe (option src_mjx_preload)
 local PRELOAD_CACHE = {}
-
--- Stop the render with a message. Quarto replaces the global error() by a
--- function that only logs, so the render would go on; assert() really raises.
-local function failRender(message)
-    assert(false, message)
-end
 
 local function trim(s)
     return (s:gsub("^%s+", ""):gsub("%s+$", ""))
