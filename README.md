@@ -322,6 +322,8 @@ Check out a working example: [example.qmd](example.qmd).
   which file is being rendered. Interactive boards are fast and are not
   listed. Times are in whole seconds. `quarto render --quiet` suppresses these
   lines together with the rest of Quarto's output.
+  If the browser cannot start, JSXGraph fails to load or the board code throws,
+  the static export stops and `quarto render` returns a nonzero exit status.
 - **Interactive export** works for `html` and `revealjs`.  
 - Use `echo=true` to display the JSXGraph source code below the board.  
 - Customize layout via `width`, `height`, `style`, and `class`.
