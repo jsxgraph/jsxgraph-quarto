@@ -286,6 +286,11 @@ local function renderJsxgraph(globalOptions)
             end
         end
 
+        -- Pandoc keeps class="..." with the classes of the block, not with its attributes.
+        -- Quarto adds number-lines if this filter runs after its own filters.
+        local classes = content.classes:filter(function(c) return c ~= "jsxgraph" and c ~= "number-lines" end)
+        if #classes > 0 then options.class = table.concat(classes, " ") end
+
         -- CodeBlock attributes
         attr = content.attr.attributes
         if type(attr) == "userdata" then
