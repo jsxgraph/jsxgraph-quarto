@@ -904,7 +904,10 @@ board%s.reload = function() { window.location.reload(); };
             -- Chromium shows an empty frame if an address is longer than 2 MiB
             -- (not for EPUB: XML reads the line breaks in srcdoc as spaces, so a // comment would end the code)
             if #jsx_b64 > 2 * 1024 * 1024 and not quarto.doc.is_format("epub") then source = 'srcdoc="' .. escapeHtmlAttribute(icontent) .. '"' end
-            local iframe = '<iframe '..source..' class="'..options.class..'" name="iframe'..id..'" allowfullscreen="allowfullscreen"'
+            local class = ' class="'..options.class..'"'
+            -- Pandoc writes an empty attribute into EPUB without its value, which is not well-formed XML
+            if options.class == '' and quarto.doc.is_format("epub") then class = '' end
+            local iframe = '<iframe '..source..class..' name="iframe'..id..'" allowfullscreen="allowfullscreen"'
             if options.unit == "%" then
                 iframe = iframe .. ' style="width:'..options.width..options.unit..'; aspect-ratio:'..options.width..'/'..options.height..'; position:relative; margin:0; padding:0; display:block; z-index:1;'..options.style..';"'
             else

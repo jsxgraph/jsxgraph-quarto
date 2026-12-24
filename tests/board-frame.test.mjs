@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { inflateRawSync } from 'node:zlib';
 import { loadPlaywright } from './support/browser.mjs';
 import { cleanup, findQuarto, renderProject } from './support/render.mjs';
 
@@ -72,3 +73,41 @@ for (const name of browsers) {
     assert.deepEqual(await state(), before);
   });
 }
+
+// The text of one file in a zip archive
+function unzip(zip, wanted) {
+  let at = zip.readUInt32LE(zip.lastIndexOf('PK\x05\x06') + 16);
+  while (zip.readUInt32LE(at) === 0x02014b50) {
+    const [name, extra, comment] = [28, 30, 32].map((offset) => zip.readUInt16LE(at + offset));
+    if (zip.toString('utf8', at + 46, at + 46 + name) === wanted) {
+      const local = zip.readUInt32LE(at + 42);
+      const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
+      const data = zip.subarray(start, start + zip.readUInt32LE(at + 20));
+      return (zip.readUInt16LE(at + 10) ? inflateRawSync(data) : data).toString();
+    }
+    at += 46 + name + extra + comment;
+  }
+}
+
+test('the chapter of an EPUB is well-formed, with and without a class', { skip }, async (t) => {
+  const browser = await playwright[browsers[0]].launch(browsers[0] === 'chromium' && process.env.CHROMIUM_EXECUTABLE ?
+    { executablePath: process.env.CHROMIUM_EXECUTABLE } : {});
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  for (const text of [head, head.replace('jsxgraph:\n', 'jsxgraph:\n  class: mine\n')]) {
+    const r = renderProject({ quarto, files: { 'a.qmd': text + board() + board('src_jxg_post="large.js"'), 'large.js': '//' + 'x'.repeat(200 * 1024) },
+      doc: 'a.qmd', extraArgs: ['--to', 'epub'] });
+    t.after(() => cleanup(r.dir));
+    assert.equal(r.status, 0, r.stderr);
+    const chapter = unzip(readFileSync(join(r.dir, 'a.epub')), 'EPUB/text/ch001.xhtml');
+    const { error, classes, sources } = await page.evaluate((xml) => {
+      const doc = new DOMParser().parseFromString(xml, 'application/xhtml+xml');
+      const frames = [...doc.querySelectorAll('iframe')];
+      return { error: doc.querySelector('parsererror')?.textContent, classes: frames.map((f) => f.getAttribute('class')),
+        sources: frames.map((f) => f.getAttribute('src')?.slice(0, 5)) };
+    }, chapter);
+    assert.equal(error, undefined, 'the chapter is not well-formed XML');
+    assert.deepEqual(classes, text === head ? [null, null] : ['mine', 'mine']);
+    assert.deepEqual(sources, ['data:', 'data:'], 'XML reads the line breaks in srcdoc as spaces');
+  }
+});
