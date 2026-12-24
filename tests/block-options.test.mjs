@@ -107,3 +107,16 @@ test('quotes in the style leave the script of the static export intact', { skip 
   const check = spawnSync(process.execPath, ['--check', join(folder, scripts[0])], { encoding: 'utf8' });
   assert.equal(check.status, 0, check.stderr);
 });
+
+for (const name of browsers) {
+  test("initBoard('BOARDID') makes a board also without options in " + name, { skip: skipBrowser }, async (t) => {
+    const own = "document.body.insertAdjacentHTML('beforeend', '<div id=\"own\" style=\"width:100px;height:100px\"></div>');\n";
+    const r = render(t, ['src_mjx: ""'], [
+      { code: "JXG.JSXGraph.initBoard('BOARDID');" }, { code: 'JXG.JSXGraph.initBoard( "BOARDID" );' }, { code: 'JXG.JSXGraph.initBoard(BOARDID);' },
+      // A container that the code makes itself keeps its id
+      { code: own + "JXG.JSXGraph.initBoard('own');" }
+    ]);
+    const { inside } = await inFrames(t, r, name, () => Object.values(JXG.boards).map((b) => b.container === window.BOARDID ? 'BOARDID' : b.container));
+    assert.deepEqual(inside, [['BOARDID'], ['BOARDID'], ['BOARDID'], ['own']]);
+  });
+}

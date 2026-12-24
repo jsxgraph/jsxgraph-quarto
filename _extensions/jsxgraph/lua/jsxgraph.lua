@@ -313,6 +313,7 @@ local function renderJsxgraph(globalOptions)
 
         -- JSXGraph javascript code
         local jsxgraph = content.text
+        jsxgraph = jsxgraph:gsub([[initBoard%s*%(%s*(['"])BOARDID%1%s*%)]], 'initBoard("' .. id .. '")')
         jsxgraph = jsxgraph:gsub("initBoard%(%s*BOARDID%s*,", 'initBoard("jxg_box",')
         jsxgraph = jsxgraph:gsub([[initBoard%s*%(%s*(['"])[^'"]*%1%s*,]], 'initBoard("' .. id .. '",')
         local out = 'svg'
