@@ -53,3 +53,22 @@ for (const name of browsers) {
     await drawn();
   });
 }
+
+for (const name of browsers) {
+  test('the fullscreen button of a board works in ' + name, { skip }, async (t) => {
+    const r = render(t, head + board('', ', showFullscreen: true'));
+    const page = await open(t, r, name);
+    const frame = await (await page.$('iframe')).contentFrame();
+    const state = () => frame.evaluate(() => {
+      const b = Object.values(JXG.boards)[0];
+      return { size: [b.canvasWidth, b.canvasHeight], view: b.getBoundingBox().map((v) => Math.round(v * 1000) / 1000) };
+    });
+    const before = await state();
+    await frame.click('[id$="_navigation_button_fullscreen"], .JXG_navigation_button_fullscreen');
+    await frame.waitForFunction(() => document.fullscreenElement);
+    await frame.evaluate(() => document.exitFullscreen());
+    await frame.waitForFunction(() => !document.fullscreenElement);
+    await frame.waitForFunction((width) => Object.values(JXG.boards)[0].canvasWidth === width, before.size[0]);
+    assert.deepEqual(await state(), before);
+  });
+}
