@@ -63,7 +63,7 @@ JSXGraph Extention supports different DOM generators to render SVGs. You can cho
 | Generator    | npm / Setup Steps                                                                                                                            | Notes                                                                                                   |
 |-------------|-----------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
 | `chrome`    | Install via npm: <br>```bash npm install puppeteer ```<br>Requires local Chrome installation.                                                 | Download Chrome from [Google Chrome](https://www.google.com/chrome/). Uses real browser environment.                               |
-| `playwright`| Install via npm: <br>```bash npm install playwright ``` <br>Then install Chrome for Playwright: <br>```bash npx playwright install chrome ``` | Provides a controlled browser environment.                                                              |
+| `playwright`| Install via npm: <br>```bash npm install playwright ``` <br>Then install Chromium for Playwright: <br>```bash npx playwright install chromium ``` | Provides a controlled browser environment.                                                              |
 
 
 **Note**
@@ -118,7 +118,7 @@ filters:
 | `src_mjx_preload` | URL or local path of a script that runs before the MathJax script (interactive output only; see [Configuring MathJax before it loads](#configuring-mathjax-before-it-loads)). | none |
 | `style`        | Custom CSS (e.g. `border: 5px solid red; border-radius: 10px;`).               | `none`   |
 | `textwidth`    | Absolute textwidth  (e.g. `15.5cm`, `5in`).                                    | `20cm`   |
-| `unit`         | Unit for `width`and `height` (e.g. `px`, `em`, `rem`, `cm`, `mm`, `in`, `pt`). | `px`     |
+| `unit`         | Unit for `width` and `height` (e.g. `px`, `em`, `rem`, `cm`, `mm`, `in`, `pt`); `%` makes both a percentage of the width of the text. | `px`     |
 | `width`        | Width as a number without a unit (e.g. `500`), see `unit`.                     | —        |
 
 ---
