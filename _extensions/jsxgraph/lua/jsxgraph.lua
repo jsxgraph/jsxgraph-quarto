@@ -324,6 +324,8 @@ local function renderJsxgraph(globalOptions)
         if src_mjx ~= "" and not src_mjx:match("^https?:") and not src_mjx:match("^data:") then
             warnOption("src_mjx", options.src_mjx, "is not an http(s) or data URL and is not loaded")
         end
+        options.class = escapeHtmlAttribute(options.class)
+        options.style = escapeHtmlAttribute(options.style)
 
         if out == 'svg' then
             local temp_dir = getTempDir()
@@ -702,6 +704,10 @@ board%s.reload = function() { window.location.reload(); };
 
                 ]], options.uuid, options.uuid, options.uuid, options.uuid)
             end
+            -- The code stands in an inline script. "</script" would end it, and after
+            -- "<!--" a "<script" would hide its end tag, unless "-->" follows.
+            jsxgraph = jsxgraph:gsub("</([Ss][Cc][Rr][Ii][Pp][Tt][%s/>])", "<\\/%1")
+            if jsxgraph:find("<!--", 1, true) then jsxgraph = jsxgraph .. "\n//-->" end
 
             if not options.src_jxg:match("^http") or
                (options.src_css ~= '' and not options.src_css:match("^http")) then
@@ -924,7 +930,7 @@ board%s.reload = function() { window.location.reload(); };
             else
                 iframe = iframe .. ' style="width:'..options.width..options.unit..'; height:'..options.height..options.unit..'; position:relative; margin:0; padding:0; display:block; z-index:1;'..options.style..';"'
             end
-            iframe = iframe .. ' id="'..assessment_id..'"'
+            iframe = iframe .. ' id="'..escapeHtmlAttribute(assessment_id)..'"'
             iframe = iframe..' sandbox="allow-scripts"></iframe>'
 
             local html_code = pandoc.RawBlock("html", iframe)
