@@ -900,7 +900,11 @@ board%s.reload = function() { window.location.reload(); };
 </html>]], preload_tag, options.src_mjx, src_extra.src_jxg_pre, options.src_jxg, src_extra.src_jxg_post .. src_extra.src_css_pre, options.src_css, src_extra.src_css_post, id, assessment_bridge, GRAPH_EDITOR_JS, jsxgraph)
 
             local jsx_b64 = 'data:text/html;base64,' .. quarto.base64.encode(icontent)
-            local iframe = '<iframe src="'..jsx_b64..'" class="'..options.class..'" name="iframe'..id..'"'
+            local source = 'src="' .. jsx_b64 .. '"'
+            -- Chromium shows an empty frame if an address is longer than 2 MiB
+            -- (not for EPUB: XML reads the line breaks in srcdoc as spaces, so a // comment would end the code)
+            if #jsx_b64 > 2 * 1024 * 1024 and not quarto.doc.is_format("epub") then source = 'srcdoc="' .. escapeHtmlAttribute(icontent) .. '"' end
+            local iframe = '<iframe '..source..' class="'..options.class..'" name="iframe'..id..'"'
             if options.unit == "%" then
                 iframe = iframe .. ' style="width:'..options.width..options.unit..'; aspect-ratio:'..options.width..'/'..options.height..'; position:relative; margin:0; padding:0; display:block; z-index:1;'..options.style..';"'
             else
