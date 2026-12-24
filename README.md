@@ -103,7 +103,7 @@ filters:
 | `class`        | Adds a CSS class to the `<iframe>`.                                            | `none`   |
 | `dom`          | DOM generator for `svg`: `chrome` or`playwright`.                              | `chrome` |
 | `echo`         | Displays the JSXGraph source code.                                             | `false`  |
-| `height`       | Height in pixels (e.g. `500`).                                                 | —        |
+| `height`       | Height as a number without a unit (e.g. `500`), see `unit`.                    | —        |
 | `assessment_id`| Gives the iframe and assessment protocol a stable identifier.                  | generated |
 | `iframe_id`    | Adds `id="frame_id"` to the `<iframe>` containing the JSXGraph illustration.   | —        |
 | `out`          | Static export with `svg`; interactive html export with `js`.                   | `js`     |
@@ -119,7 +119,7 @@ filters:
 | `style`        | Custom CSS (e.g. `border: 5px solid red; border-radius: 10px;`).               | `none`   |
 | `textwidth`    | Absolute textwidth  (e.g. `15.5cm`, `5in`).                                    | `20cm`   |
 | `unit`         | Unit for `width`and `height` (e.g. `px`, `em`, `rem`, `cm`, `mm`, `in`, `pt`). | `px`     |
-| `width`        | Width in pixels (e.g. `500`).                                                  | —        |
+| `width`        | Width as a number without a unit (e.g. `500`), see `unit`.                     | —        |
 
 ---
 

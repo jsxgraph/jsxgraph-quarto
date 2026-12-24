@@ -31,6 +31,11 @@ local function isNonemptyString(x)
     return x ~= nil and type(x) == "string"
 end
 
+-- Name an option on the console whose value cannot be used; the render goes on
+local function warnOption(name, value, problem)
+    io.stderr:write("WARNING: JSXGraph: option " .. name .. ": '" .. value .. "' " .. problem .. "\n")
+end
+
 -- Read file
 local function ioRead(file)
     local ioFile, err = io.open(file, "r")
@@ -87,10 +92,14 @@ local function uuid()
 end
 
 -- Parse number
-local function parseNumber(s)
+local function parseNumber(s, name)
     if not s or s == "" then return nil end
     s = s:match("^%s*(.-)%s*$")
-    return tonumber(s)
+    local n = tonumber(s)
+    if not n then
+        warnOption(name, s, 'is not a number and is ignored; the unit is an option of its own (e.g. width="40" unit="%")')
+    end
+    return n
 end
 
 -- Parse Aspect
@@ -98,18 +107,17 @@ local function parseAspect(s)
     if not s or s == "" then return 1 end
     s = s:match("^%s*(.-)%s*$")
     local a, b = s:match("([%d%.]+)%s*/%s*([%d%.]+)")
-    if a and b then
-        local numA, numB = tonumber(a), tonumber(b)
-        if numB ~= 0 then return numA / numB else return 1 end
-    end
-    local n = tonumber(s)
-    return n or 1
+    local ratio = tonumber(s) or 0
+    if a and b then ratio = (tonumber(a) or 0) / (tonumber(b) or 0) end
+    if ratio > 0 and ratio < math.huge then return ratio end
+    warnOption("aspect_ratio", s, "is not a positive number or a ratio like 16/9 and is ignored")
+    return 1
 end
 
 -- Calculate dimensions
 local function calculateDimensions(widthStr, heightStr, aspectStr)
-    local width = parseNumber(widthStr)
-    local height = parseNumber(heightStr)
+    local width = parseNumber(widthStr, "width")
+    local height = parseNumber(heightStr, "height")
     local aspect = parseAspect(aspectStr)
     if width and not height then height = width / aspect
     elseif height and not width then width = height * aspect

@@ -29,3 +29,21 @@ test('a class of the block is on its frame and replaces the class of the documen
   const late = render(t, ['class: all'], [{}], ['filters: [quarto, jsxgraph]', 'format: {html: {code-line-numbers: true}}']);
   assert.match(late.frames[0].element, / class="all"/);
 });
+
+test('a size that is not a number, or a ratio that cannot be used, is named on the console', { skip }, (t) => {
+  const r = render(t, [], [{ attrs: 'width="40%" height="200"' }, { attrs: 'width="300px" height="200px"' },
+    { attrs: 'width="480" aspect_ratio="16:9"' }, { attrs: 'width="480" aspect_ratio="0"' }]);
+  for (const [name, value] of [['width', '40%'], ['width', '300px'], ['height', '200px'], ['aspect_ratio', '16:9'], ['aspect_ratio', '0']]) {
+    assert.ok(r.stderr.includes('option ' + name + ": '" + value + "' "), name + ' ' + value + ': ' + r.stderr);
+  }
+  assert.match(r.frames[3].element, /width:480px; height:480(\.0)?px/);
+});
+
+test('sizes and ratios that can be used, and empty ones, give no message', { skip }, (t) => {
+  const r = render(t, ['height: 300'], [{ attrs: 'width="40" height="20" unit="%"' }, { attrs: 'width="480" height="" aspect_ratio=" 16/9 "' },
+    { attrs: 'width="480" height="" aspect_ratio="1.5"' }, {}]);
+  assert.ok(!r.stderr.includes('JSXGraph: option'), r.stderr);
+  const sizes = [/ style="width:40%; aspect-ratio:40\/20;/, / style="width:480px; height:270(\.0)?px;/,
+    / style="width:480px; height:320(\.0)?px;/, / style="width:300(\.0)?px; height:300px;/];
+  sizes.forEach((size, i) => assert.match(r.frames[i].element, size));
+});
