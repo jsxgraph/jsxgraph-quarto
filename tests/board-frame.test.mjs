@@ -2,12 +2,13 @@
 // tests/support/render.mjs) and Playwright (see tests/support/browser.mjs);
 // skipped without them.
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { join } from 'node:path';
 import test from 'node:test';
-import { pathToFileURL } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
-import { loadPlaywright } from './support/browser.mjs';
+import { loadPlaywright, staticFiles } from './support/browser.mjs';
 import { cleanup, findQuarto, renderProject } from './support/render.mjs';
 
 const quarto = findQuarto();
@@ -33,7 +34,11 @@ async function open(t, r, name, viewport = { width: 1000, height: 800 }) {
   const browser = await playwright[name].launch(options);
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport });
-  await page.goto(pathToFileURL(join(r.dir, 'a.html')).href);
+  // Over HTTP, since a local file gave a page without frames in an older WebKit
+  const server = createServer(staticFiles('/', r.dir)).listen(0, '127.0.0.1');
+  t.after(() => { server.close(); server.closeAllConnections(); });
+  await once(server, 'listening');
+  await page.goto('http://127.0.0.1:' + server.address().port + '/a.html');
   return page;
 }
 
@@ -64,6 +69,8 @@ for (const name of browsers) {
       const b = Object.values(JXG.boards)[0];
       return { size: [b.canvasWidth, b.canvasHeight], view: b.getBoundingBox().map((v) => Math.round(v * 1000) / 1000) };
     });
+    // The page can be loaded before the board in its frame is made
+    await frame.waitForFunction(() => window.JXG && Object.keys(JXG.boards).length);
     const before = await state();
     await frame.click('[id$="_navigation_button_fullscreen"], .JXG_navigation_button_fullscreen');
     await frame.waitForFunction(() => document.fullscreenElement);
