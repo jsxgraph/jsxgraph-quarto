@@ -319,6 +319,11 @@ local function renderJsxgraph(globalOptions)
         if quarto.doc.is_format("html") then out = options.out end
         if isNonemptyString(options.echo) then options.echo = options.echo=="true" end
         local src_extra, src_extra_js = resolveSrcExtra(options)
+        -- An empty value leaves MathJax out; the page of the board cannot load a local path
+        local src_mjx = trim(options.src_mjx):lower()
+        if src_mjx ~= "" and not src_mjx:match("^https?:") and not src_mjx:match("^data:") then
+            warnOption("src_mjx", options.src_mjx, "is not an http(s) or data URL and is not loaded")
+        end
 
         if out == 'svg' then
             local temp_dir = getTempDir()

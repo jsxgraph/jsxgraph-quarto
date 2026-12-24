@@ -114,7 +114,7 @@ filters:
 | `src_css_post` | CSS files loaded after `src_css` and after the extension's own frame CSS, separated by spaces. | none |
 | `src_jxg_pre`  | JavaScript files loaded before `src_jxg`, separated by spaces.                 | none |
 | `src_jxg_post` | JavaScript files loaded after `src_jxg` and before the board code, separated by spaces (JSXGraph extensions, an `options.js`). | none |
-| `src_mjx`      | Path to the MathJax file.                                                      | jsDelivr, latest MathJax 4.x |
+| `src_mjx`      | URL of the MathJax file (a local path is not loaded); an empty value leaves MathJax out. | jsDelivr, latest MathJax 4.x |
 | `src_mjx_preload` | URL or local path of a script that runs before the MathJax script (interactive output only; see [Configuring MathJax before it loads](#configuring-mathjax-before-it-loads)). | none |
 | `style`        | Custom CSS (e.g. `border: 5px solid red; border-radius: 10px;`).               | `none`   |
 | `textwidth`    | Absolute textwidth  (e.g. `15.5cm`, `5in`).                                    | `20cm`   |

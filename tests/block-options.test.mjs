@@ -47,3 +47,11 @@ test('sizes and ratios that can be used, and empty ones, give no message', { ski
     / style="width:480px; height:320(\.0)?px;/, / style="width:300(\.0)?px; height:300px;/];
   sizes.forEach((size, i) => assert.match(r.frames[i].element, size));
 });
+
+test('a src_mjx that is not a URL is named on the console, an empty one is not', { skip }, (t) => {
+  const values = ['mathjax.js', '/abs/mathjax.js', 'file:///abs/mathjax.js', '', 'https://example.test/mathjax.js', 'data:text/javascript,'];
+  const r = render(t, [], values.map((value) => ({ attrs: 'src_mjx="' + value + '"' })));
+  const named = [...r.stderr.matchAll(/option src_mjx: '([^']*)' is not an http/g)].map((m) => m[1]);
+  assert.deepEqual(named, values.slice(0, 3));
+  assert.deepEqual(r.frames.map((f) => f.html.match(/id="MathJax-script" async src="([^"]*)"/)[1]), values);
+});
