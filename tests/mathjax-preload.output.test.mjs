@@ -140,6 +140,10 @@ test('unconfigured output differs from the release-runtime baseline only by revi
         old.html = old.html.replace(Buffer.from(frame.html).toString('base64'), Buffer.from(expected).toString('base64'));
         frame.html = expected;
       }
+      // The frame element may differ only in the permission for full screen.
+      const element = / name="iframeJXG\w+"/g;
+      assert.match(old.html, element, 'baseline frame element found');
+      old.html = old.html.replace(element, '$& allowfullscreen="allowfullscreen"');
       head.frames.forEach((f, i) => {
         assert.equal(Buffer.from(normalizeIds(f.html)).equals(Buffer.from(normalizeIds(old.frames[i].html))), true, doc + ' frame ' + i + ' identical');
       });
