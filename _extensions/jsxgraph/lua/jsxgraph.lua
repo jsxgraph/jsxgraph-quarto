@@ -31,6 +31,11 @@ local function isNonemptyString(x)
     return x ~= nil and type(x) == "string"
 end
 
+-- Name an option on the console whose value cannot be used; the render goes on
+local function warnOption(name, value, problem)
+    io.stderr:write("WARNING: JSXGraph: option " .. name .. ": '" .. value .. "' " .. problem .. "\n")
+end
+
 -- Read file
 local function ioRead(file)
     local ioFile, err = io.open(file, "r")
@@ -87,10 +92,14 @@ local function uuid()
 end
 
 -- Parse number
-local function parseNumber(s)
+local function parseNumber(s, name)
     if not s or s == "" then return nil end
     s = s:match("^%s*(.-)%s*$")
-    return tonumber(s)
+    local n = tonumber(s)
+    if not n then
+        warnOption(name, s, 'is not a number and is ignored; the unit is an option of its own (e.g. width="40" unit="%")')
+    end
+    return n
 end
 
 -- Parse Aspect
@@ -98,18 +107,17 @@ local function parseAspect(s)
     if not s or s == "" then return 1 end
     s = s:match("^%s*(.-)%s*$")
     local a, b = s:match("([%d%.]+)%s*/%s*([%d%.]+)")
-    if a and b then
-        local numA, numB = tonumber(a), tonumber(b)
-        if numB ~= 0 then return numA / numB else return 1 end
-    end
-    local n = tonumber(s)
-    return n or 1
+    local ratio = tonumber(s) or 0
+    if a and b then ratio = (tonumber(a) or 0) / (tonumber(b) or 0) end
+    if ratio > 0 and ratio < math.huge then return ratio end
+    warnOption("aspect_ratio", s, "is not a positive number or a ratio like 16/9 and is ignored")
+    return 1
 end
 
 -- Calculate dimensions
 local function calculateDimensions(widthStr, heightStr, aspectStr)
-    local width = parseNumber(widthStr)
-    local height = parseNumber(heightStr)
+    local width = parseNumber(widthStr, "width")
+    local height = parseNumber(heightStr, "height")
     local aspect = parseAspect(aspectStr)
     if width and not height then height = width / aspect
     elseif height and not width then width = height * aspect
@@ -286,6 +294,11 @@ local function renderJsxgraph(globalOptions)
             end
         end
 
+        -- Pandoc keeps class="..." with the classes of the block, not with its attributes.
+        -- Quarto adds number-lines if this filter runs after its own filters.
+        local classes = content.classes:filter(function(c) return c ~= "jsxgraph" and c ~= "number-lines" end)
+        if #classes > 0 then options.class = table.concat(classes, " ") end
+
         -- CodeBlock attributes
         attr = content.attr.attributes
         if type(attr) == "userdata" then
@@ -300,12 +313,20 @@ local function renderJsxgraph(globalOptions)
 
         -- JSXGraph javascript code
         local jsxgraph = content.text
+        jsxgraph = jsxgraph:gsub([[initBoard%s*%(%s*(['"])BOARDID%1%s*%)]], 'initBoard("' .. id .. '")')
         jsxgraph = jsxgraph:gsub("initBoard%(%s*BOARDID%s*,", 'initBoard("jxg_box",')
         jsxgraph = jsxgraph:gsub([[initBoard%s*%(%s*(['"])[^'"]*%1%s*,]], 'initBoard("' .. id .. '",')
         local out = 'svg'
         if quarto.doc.is_format("html") then out = options.out end
         if isNonemptyString(options.echo) then options.echo = options.echo=="true" end
         local src_extra, src_extra_js = resolveSrcExtra(options)
+        -- An empty value leaves MathJax out; the page of the board cannot load a local path
+        local src_mjx = trim(options.src_mjx):lower()
+        if src_mjx ~= "" and not src_mjx:match("^https?:") and not src_mjx:match("^data:") then
+            warnOption("src_mjx", options.src_mjx, "is not an http(s) or data URL and is not loaded")
+        end
+        options.class = escapeHtmlAttribute(options.class)
+        options.style = escapeHtmlAttribute(options.style)
 
         if out == 'svg' then
             local temp_dir = getTempDir()
@@ -684,6 +705,10 @@ board%s.reload = function() { window.location.reload(); };
 
                 ]], options.uuid, options.uuid, options.uuid, options.uuid)
             end
+            -- The code stands in an inline script. "</script" would end it, and after
+            -- "<!--" a "<script" would hide its end tag, unless "-->" follows.
+            jsxgraph = jsxgraph:gsub("</([Ss][Cc][Rr][Ii][Pp][Tt][%s/>])", "<\\/%1")
+            if jsxgraph:find("<!--", 1, true) then jsxgraph = jsxgraph .. "\n//-->" end
 
             if not options.src_jxg:match("^http") or
                (options.src_css ~= '' and not options.src_css:match("^http")) then
@@ -906,7 +931,7 @@ board%s.reload = function() { window.location.reload(); };
             else
                 iframe = iframe .. ' style="width:'..options.width..options.unit..'; height:'..options.height..options.unit..'; position:relative; margin:0; padding:0; display:block; z-index:1;'..options.style..';"'
             end
-            iframe = iframe .. ' id="'..assessment_id..'"'
+            iframe = iframe .. ' id="'..escapeHtmlAttribute(assessment_id)..'"'
             iframe = iframe..' sandbox="allow-scripts"></iframe>'
 
             local html_code = pandoc.RawBlock("html", iframe)

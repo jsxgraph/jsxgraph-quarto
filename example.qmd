@@ -32,7 +32,7 @@ This is text.
 
 ## Use supplied size and style (width, height, style)
 
-```{.jsxgraph iframe_id="myIFrame" width="40%" height="200" style="border: 5px solid black; border-radius: 20px;"}
+```{.jsxgraph iframe_id="myIFrame" width="40" height="20" unit="%" style="border: 5px solid black; border-radius: 20px;"}
 
 JXG.Options.text.useMathJax = true;
 

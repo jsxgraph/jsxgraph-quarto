@@ -58,12 +58,12 @@ Make sure [Node.js](https://nodejs.org/) is installed on your system. This is re
 
 #### 2. DOM Generator Options for SVG Export
 
-JSXGraph Extention supports different DOM generators to render SVGs. You can choose from `chrome`, `jsdom`, or `playwright`. The table below shows the required npm packages and setup for each option:
+Choose `dom: chrome` to run Puppeteer or `dom: playwright` to run Playwright.
 
 | Generator    | npm / Setup Steps                                                                                                                            | Notes                                                                                                   |
 |-------------|-----------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
-| `chrome`    | Install via npm: <br>```bash npm install puppeteer ```<br>Requires local Chrome installation.                                                 | Download Chrome from [Google Chrome](https://www.google.com/chrome/). Uses real browser environment.                               |
-| `playwright`| Install via npm: <br>```bash npm install playwright ``` <br>Then install Chrome for Playwright: <br>```bash npx playwright install chrome ``` | Provides a controlled browser environment.                                                              |
+| `chrome`    | `npm install puppeteer` and `npx puppeteer browsers install chrome` | Uses Puppeteer's Chrome. |
+| `playwright`| `npm install playwright` and `npx playwright install chromium` | Uses Playwright's Chromium. |
 
 
 **Note**
@@ -103,7 +103,7 @@ filters:
 | `class`        | Adds a CSS class to the `<iframe>`.                                            | `none`   |
 | `dom`          | DOM generator for `svg`: `chrome` or`playwright`.                              | `chrome` |
 | `echo`         | Displays the JSXGraph source code.                                             | `false`  |
-| `height`       | Height in pixels (e.g. `500`).                                                 | —        |
+| `height`       | Height as a number without a unit (e.g. `500`), see `unit`.                    | —        |
 | `assessment_id`| Gives the iframe and assessment protocol a stable identifier.                  | generated |
 | `iframe_id`    | Adds `id="frame_id"` to the `<iframe>` containing the JSXGraph illustration.   | —        |
 | `out`          | Static export with `svg`; interactive html export with `js`.                   | `js`     |
@@ -114,12 +114,12 @@ filters:
 | `src_css_post` | CSS files loaded after `src_css` and after the extension's own frame CSS, separated by spaces. | none |
 | `src_jxg_pre`  | JavaScript files loaded before `src_jxg`, separated by spaces.                 | none |
 | `src_jxg_post` | JavaScript files loaded after `src_jxg` and before the board code, separated by spaces (JSXGraph extensions, an `options.js`). | none |
-| `src_mjx`      | Path to the MathJax file.                                                      | jsDelivr, latest MathJax 4.x |
+| `src_mjx`      | URL of the MathJax file (a local path is not loaded); an empty value leaves MathJax out. | jsDelivr, latest MathJax 4.x |
 | `src_mjx_preload` | URL or local path of a script that runs before the MathJax script (interactive output only; see [Configuring MathJax before it loads](#configuring-mathjax-before-it-loads)). | none |
 | `style`        | Custom CSS (e.g. `border: 5px solid red; border-radius: 10px;`).               | `none`   |
 | `textwidth`    | Absolute textwidth  (e.g. `15.5cm`, `5in`).                                    | `20cm`   |
-| `unit`         | Unit for `width`and `height` (e.g. `px`, `em`, `rem`, `cm`, `mm`, `in`, `pt`). | `px`     |
-| `width`        | Width in pixels (e.g. `500`).                                                  | —        |
+| `unit`         | Unit for `width` and `height` (e.g. `px`, `em`, `rem`, `cm`, `mm`, `in`, `pt`); `%` makes both a percentage of the width of the text. | `px`     |
+| `width`        | Width as a number without a unit (e.g. `500`), see `unit`.                     | —        |
 
 ---
 
