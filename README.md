@@ -58,12 +58,12 @@ Make sure [Node.js](https://nodejs.org/) is installed on your system. This is re
 
 #### 2. DOM Generator Options for SVG Export
 
-JSXGraph Extention supports different DOM generators to render SVGs. You can choose from `chrome`, `jsdom`, or `playwright`. The table below shows the required npm packages and setup for each option:
+Choose `dom: chrome` to run Puppeteer or `dom: playwright` to run Playwright for SVG export.
 
 | Generator    | npm / Setup Steps                                                                                                                            | Notes                                                                                                   |
 |-------------|-----------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
-| `chrome`    | Install via npm: <br>```bash npm install puppeteer ```<br>Requires local Chrome installation.                                                 | Download Chrome from [Google Chrome](https://www.google.com/chrome/). Uses real browser environment.                               |
-| `playwright`| Install via npm: <br>```bash npm install playwright ``` <br>Then install Chromium for Playwright: <br>```bash npx playwright install chromium ``` | Provides a controlled browser environment.                                                              |
+| `chrome`    | `npm install puppeteer`                         | Uses Puppeteer's Chrome. |
+| `playwright`| `npm install playwright` and `npx playwright install chromium` | Uses Playwright's Chromium. |
 
 
 **Note**
