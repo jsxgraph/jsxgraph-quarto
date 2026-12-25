@@ -58,11 +58,11 @@ Make sure [Node.js](https://nodejs.org/) is installed on your system. This is re
 
 #### 2. DOM Generator Options for SVG Export
 
-Choose `dom: chrome` to run Puppeteer or `dom: playwright` to run Playwright for SVG export.
+Choose `dom: chrome` to run Puppeteer or `dom: playwright` to run Playwright.
 
 | Generator    | npm / Setup Steps                                                                                                                            | Notes                                                                                                   |
 |-------------|-----------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
-| `chrome`    | `npm install puppeteer`                         | Uses Puppeteer's Chrome. |
+| `chrome`    | `npm install puppeteer` and `npx puppeteer browsers install chrome` | Uses Puppeteer's Chrome. |
 | `playwright`| `npm install playwright` and `npx playwright install chromium` | Uses Playwright's Chromium. |
 
 
